@@ -1,0 +1,23 @@
+{
+ "itemGroup.cardmod": "การ์ดแฟนตาซี",
+ "item.cardmod.card_pack": "ซองการ์ด",
+ "item.cardmod.book_leather": "สมุดการ์ดหนังเก่า",
+ "item.cardmod.book_iron": "สมุดการ์ดเหล็ก",
+ "item.cardmod.book_gold": "สมุดการ์ดทอง",
+ "item.cardmod.book_dragon": "สมุดการ์ดมังกร",
+ "gui.cardmod.anim_on": "อนิเมชั่น: เปิด",
+ "gui.cardmod.anim_off": "อนิเมชั่น: ปิด",
+ "message.cardmod.draw": "คุณได้รับ %s",
+ "item.cardmod.card_runner": "การ์ดนักวิ่ง",
+ "card.cardmod.card_runner.buff": "+ วิ่งเร็วขึ้น 20%",
+ "card.cardmod.card_runner.debuff": "- หิวไวขึ้น",
+ "item.cardmod.card_berserker": "การ์ดนักรบคลั่ง",
+ "card.cardmod.card_berserker.buff": "+ ดาเมจ 30%",
+ "card.cardmod.card_berserker.debuff": "- เกราะลด 30%",
+ "item.cardmod.card_vampire": "การ์ดแวมไพร์",
+ "card.cardmod.card_vampire.buff": "+ ดูดเลือด 20% ของดาเมจ",
+ "card.cardmod.card_vampire.debuff": "- อ่อนแรงเมื่อโดนแดด",
+ "item.cardmod.card_phoenix": "การ์ดฟีนิกซ์",
+ "card.cardmod.card_phoenix.buff": "+ ฟื้นจากความตาย (คูลดาวน์ 5 นาที)",
+ "card.cardmod.card_phoenix.debuff": "- เลือดสูงสุดลด 2 หัวใจ"
+}
