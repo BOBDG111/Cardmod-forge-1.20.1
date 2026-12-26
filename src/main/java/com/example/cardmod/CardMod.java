@@ -21,5 +21,6 @@ public class CardMod {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ModConfigs.CLIENT);
         Network.register();
         MinecraftForge.EVENT_BUS.register(new CardEffects());
+        MinecraftForge.EVENT_BUS.register(new ServerEvents());
     }
 }

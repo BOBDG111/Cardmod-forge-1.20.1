@@ -39,7 +39,11 @@ public class BookScreen extends AbstractContainerScreen<BookMenu> {
         for (Slot s : menu.slots) {
             int sx = x + s.x, sy = y + s.y;
             int border = 0xFF6B5A3A;
-            if (s.index < menu.size) border = s.getItem().getItem() instanceof CardItem c ? c.type.color : GOLD;
+            if (s.index < menu.size) {
+                CustomCard custom = CustomCardItem.data(s.getItem());
+                border = s.getItem().getItem() instanceof CardItem c ? c.type.color
+                        : custom != null ? custom.rarityType().color : GOLD;
+            }
             g.fill(sx - 1, sy - 1, sx + 17, sy + 17, border);
             g.fill(sx, sy, sx + 16, sy + 16, SLOT);
         }

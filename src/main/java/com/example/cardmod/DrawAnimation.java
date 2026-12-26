@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -20,13 +21,19 @@ import net.minecraftforge.fml.common.Mod;
 public class DrawAnimation {
     private static final int LENGTH = 70;
     private static final int SPIN = 45;
-    private static CardType result;
+    private static ItemStack result;
     private static int age;
 
-    public static void start(CardType type) {
+    public static void start(ItemStack card) {
         if (!ModConfigs.ANIMATION.get()) return;
-        result = type;
+        result = card;
         age = 0;
+    }
+
+    @SubscribeEvent
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut e) {
+        result = null;
+        CardRenderer.clear();
     }
 
     @SubscribeEvent
@@ -58,7 +65,7 @@ public class DrawAnimation {
             for (int i = 0; i < 8; i++) {
                 double a = i * Math.PI / 4 + t * 0.15;
                 Vec3 pos = center.add(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8);
-                draw(e.getPoseStack(), buffer, types[i % types.length], pos.subtract(cam), (float) (90 - Math.toDegrees(a)), 0.7F);
+                draw(e.getPoseStack(), buffer, new ItemStack(ModRegistry.CARDS.get(types[i % types.length]).get()), pos.subtract(cam), (float) (90 - Math.toDegrees(a)), 0.7F);
             }
         } else {
             float p = Math.min(1F, (t - SPIN) / 10F);
@@ -70,13 +77,13 @@ public class DrawAnimation {
         buffer.endBatch();
     }
 
-    private static void draw(PoseStack pose, MultiBufferSource buffer, CardType type, Vec3 at, float yaw, float scale) {
+    private static void draw(PoseStack pose, MultiBufferSource buffer, ItemStack stack, Vec3 at, float yaw, float scale) {
         Minecraft mc = Minecraft.getInstance();
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         pose.scale(scale, scale, scale);
-        mc.getItemRenderer().renderStatic(new ItemStack(ModRegistry.CARDS.get(type).get()), ItemDisplayContext.FIXED,
+        mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED,
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, pose, buffer, mc.level, 0);
         pose.popPose();
     }

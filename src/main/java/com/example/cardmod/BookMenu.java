@@ -40,9 +40,10 @@ public class BookMenu extends AbstractContainerMenu {
             addSlot(new Slot(cards, i, x, y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    if (!(stack.getItem() instanceof CardItem)) return false;
+                    if (!(stack.getItem() instanceof CardItem || stack.getItem() instanceof CustomCardItem)) return false;
                     for (int j = 0; j < cards.getContainerSize(); j++) {
-                        if (cards.getItem(j).is(stack.getItem())) return false;
+                        ItemStack other = cards.getItem(j);
+                        if (other.is(stack.getItem()) && CustomCardItem.id(other).equals(CustomCardItem.id(stack))) return false;
                     }
                     return true;
                 }

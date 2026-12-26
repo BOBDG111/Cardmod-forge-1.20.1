@@ -17,6 +17,13 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.EnumSet;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraftforge.registries.ForgeRegistries;
 
 public class CardEffects {
     private static final UUID SPEED = UUID.fromString("7a1c0c1e-1111-4a5b-9c1d-000000000001");
@@ -51,11 +58,64 @@ public class CardEffects {
         modifier(p, Attributes.MAX_HEALTH, HEALTH, cards.contains(CardType.PHOENIX), -4.0, AttributeModifier.Operation.ADDITION);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
 
+        custom(p);
         if (cards.contains(CardType.RUNNER)) p.causeFoodExhaustion(0.2F);
         if (cards.contains(CardType.VAMPIRE) && p.level().isDay() && !p.level().isRaining()
                 && p.level().canSeeSky(p.blockPosition())) {
             p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false, true));
         }
+    }
+
+    /** ผลของการ์ดที่สร้างเอง */
+    private static void custom(ServerPlayer p) {
+        Map<UUID, CustomCard.Power> wanted = new HashMap<>();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack stack = p.getInventory().getItem(i);
+            if (!(stack.getItem() instanceof CardBookItem)) continue;
+            for (ItemStack item : CardBookItem.load(stack)) {
+                CustomCard card = CustomCardItem.data(item);
+                if (card == null) continue;
+                for (int n = 0; n < card.powers.size(); n++)
+                    wanted.put(UUID.nameUUIDFromBytes((card.id + ":" + n).getBytes(StandardCharsets.UTF_8)), card.powers.get(n));
+            }
+            break;
+        }
+
+        // ลบของเก่าที่ไม่ใช้แล้วหรือค่าเปลี่ยน
+        for (Attribute attr : ForgeRegistries.ATTRIBUTES.getValues()) {
+            AttributeInstance inst = p.getAttribute(attr);
+            if (inst == null) continue;
+            String key = String.valueOf(ForgeRegistries.ATTRIBUTES.getKey(attr));
+            for (AttributeModifier m : new ArrayList<>(inst.getModifiers())) {
+                if (!m.getName().equals("cardmod_custom")) continue;
+                CustomCard.Power w = wanted.get(m.getId());
+                if (w == null || w.effect || !w.id.equals(key) || m.getAmount() != value(w) || m.getOperation() != operation(w))
+                    inst.removeModifier(m.getId());
+            }
+        }
+
+        wanted.forEach((uuid, power) -> {
+            ResourceLocation key = ResourceLocation.tryParse(power.id);
+            if (key == null) return;
+            if (power.effect) {
+                MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(key);
+                if (effect == null) return;
+                int time = effect == MobEffects.NIGHT_VISION ? 260 : 40;
+                p.addEffect(new MobEffectInstance(effect, time, (int) power.amount - 1, true, false, true));
+            } else {
+                Attribute attr = ForgeRegistries.ATTRIBUTES.getValue(key);
+                AttributeInstance inst = attr == null ? null : p.getAttribute(attr);
+                if (inst != null && inst.getModifier(uuid) == null)
+                    inst.addTransientModifier(new AttributeModifier(uuid, "cardmod_custom", value(power), operation(power)));
+            }
+        });
+        if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+    }
+
+    private static double value(CustomCard.Power p) { return p.percent ? p.amount / 100 : p.amount; }
+
+    private static AttributeModifier.Operation operation(CustomCard.Power p) {
+        return p.percent ? AttributeModifier.Operation.MULTIPLY_TOTAL : AttributeModifier.Operation.ADDITION;
     }
 
     private static void modifier(Player p, Attribute attr, UUID id, boolean on, double amount, AttributeModifier.Operation op) {

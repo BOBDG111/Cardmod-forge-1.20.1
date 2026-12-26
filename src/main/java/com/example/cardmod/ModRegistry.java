@@ -26,6 +26,7 @@ public class ModRegistry {
         for (CardType t : CardType.values()) CARDS.put(t, ITEMS.register(t.id(), () -> new CardItem(t)));
     }
 
+    public static final RegistryObject<Item> CUSTOM_CARD = ITEMS.register("custom_card", CustomCardItem::new);
     public static final RegistryObject<Item> PACK = ITEMS.register("card_pack", CardPackItem::new);
     public static final RegistryObject<Item> BOOK_LEATHER = ITEMS.register("book_leather", () -> new CardBookItem(3));
     public static final RegistryObject<Item> BOOK_IRON = ITEMS.register("book_iron", () -> new CardBookItem(5));
@@ -41,6 +42,8 @@ public class ModRegistry {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.cardmod"))
             .icon(() -> new ItemStack(PACK.get()))
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> {
+                if (i != CUSTOM_CARD) out.accept(i.get());
+            }))
             .build());
 }
