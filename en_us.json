@@ -1,0 +1,23 @@
+{
+ "itemGroup.cardmod": "Fantasy Cards",
+ "item.cardmod.card_pack": "Card Pack",
+ "item.cardmod.book_leather": "Leather Card Book",
+ "item.cardmod.book_iron": "Iron Card Book",
+ "item.cardmod.book_gold": "Golden Card Book",
+ "item.cardmod.book_dragon": "Dragon Card Book",
+ "gui.cardmod.anim_on": "Animation: ON",
+ "gui.cardmod.anim_off": "Animation: OFF",
+ "message.cardmod.draw": "You drew %s",
+ "item.cardmod.card_runner": "Runner Card",
+ "card.cardmod.card_runner.buff": "+ 20% speed",
+ "card.cardmod.card_runner.debuff": "- Hunger drains faster",
+ "item.cardmod.card_berserker": "Berserker Card",
+ "card.cardmod.card_berserker.buff": "+ 30% damage",
+ "card.cardmod.card_berserker.debuff": "- 30% armor",
+ "item.cardmod.card_vampire": "Vampire Card",
+ "card.cardmod.card_vampire.buff": "+ 20% life steal",
+ "card.cardmod.card_vampire.debuff": "- Weakness in sunlight",
+ "item.cardmod.card_phoenix": "Phoenix Card",
+ "card.cardmod.card_phoenix.buff": "+ Cheat death (5 min cooldown)",
+ "card.cardmod.card_phoenix.debuff": "- 2 max hearts"
+}
